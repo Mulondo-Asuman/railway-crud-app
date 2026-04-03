@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>All Items — Railway App</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <nav>
+        <div class="nav-brand">📦 Inventory Manager</div>
+        <div class="nav-links">
+            <a href="/">Home</a>
+            <a href="/items">View Items</a>
+            <a href="/items/add">Add Item</a>
+            <a href="/api/items">JSON API</a>
+        </div>
+    </nav>
+
+    <div class="container">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ category }}">{{ message }}</div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <div class="page-header">
+            <h1>All Inventory Items</h1>
+            <a href="/items/add" class="btn btn-success">+ Add New Item</a>
+        </div>
+
+        {% if items %}
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Name</th>
+                    <th>Description</th>
+                    <th>Quantity</th>
+                    <th>Created</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in items %}
+                <tr>
+                    <td>#{{ item.id }}</td>
+                    <td><strong>{{ item.name }}</strong></td>
+                    <td>{{ item.description or '—' }}</td>
+                    <td><span class="badge">{{ item.quantity }}</span></td>
+                    <td>{{ item.created_at.strftime('%Y-%m-%d') if item.created_at else '—' }}</td>
+                    <td class="actions-cell">
+                        <a href="/items/edit/{{ item.id }}" class="btn btn-small btn-warning">Edit</a>
+                        <form method="POST" action="/items/delete/{{ item.id }}"
+                              onsubmit="return confirm('Delete {{ item.name }}?')"
+                              style="display:inline;">
+                            <button type="submit" class="btn btn-small btn-danger">Delete</button>
+                        </form>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <div class="empty-state">
+            <p>No items yet. <a href="/items/add">Add your first item!</a></p>
+        </div>
+        {% endif %}
+    </div>
+</body>
+</html>
