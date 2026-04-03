@@ -44,20 +44,34 @@ def add_item():
     return render_template('add_item.html')
 
 
-@main.route('/items/edit/<int:item_id>', methods=['GET', 'POST'])
-def edit_item(item_id):
-    """Edit an existing item."""
-    item = Item.query.get_or_404(item_id)
-
+@main.route('/items/add', methods=['GET', 'POST'])
+def add_item():
     if request.method == 'POST':
-        item.name        = request.form.get('name', item.name)
-        item.description = request.form.get('description', item.description)
-        item.quantity    = int(request.form.get('quantity', item.quantity))
-        db.session.commit()
-        flash(f'Item "{item.name}" updated!', 'success')
-        return redirect(url_for('main.list_items'))
+        name        = request.form.get('name')
+        description = request.form.get('description')
+        quantity    = request.form.get('quantity', 1)
 
-    return render_template('add_item.html', item=item)
+        if not name:
+            flash('Name is required!', 'error')
+            return redirect(url_for('main.add_item'))
+
+        try:
+            new_item = Item(
+                name=name,
+                description=description,
+                quantity=int(quantity)
+            )
+            db.session.add(new_item)
+            db.session.commit()
+            flash(f'Item "{name}" added successfully!', 'success')
+            return redirect(url_for('main.list_items'))
+
+        except Exception as e:
+            db.session.rollback()
+            flash(f'Database error: {str(e)}', 'error')
+            return redirect(url_for('main.add_item'))
+
+    return render_template('add_item.html')
 
 
 @main.route('/items/delete/<int:item_id>', methods=['POST'])
